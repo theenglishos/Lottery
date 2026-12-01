@@ -79,13 +79,16 @@
 </section>
 </div>
 <div id="tab-vip" class="hidden space-y-6">
- <section class="bg-white rounded-3xl p-4 sm:p-8 shadow-xl shadow-slate-100 border border-slate-100">
-  <h2 class="text-lg font-bold mb-3"><i class="fa-solid fa-crown text-amber-500"></i> ပေါက်မဲတွင် ဂဏန်းပါ/မပါ စစ်ရန်</h2>
-  <input id="vq" inputmode="numeric" maxlength="6" oninput="vsearch()" placeholder="ဂဏန်း ရိုက်ပါ (ဥပမာ - 5)" class="w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-2xl font-mono font-bold tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white shadow-inner">
-  <div id="vsum" class="mt-4"></div>
-  <div id="vsb" class="flex flex-wrap gap-2 mt-3"></div>
-  <div class="overflow-x-auto mt-3"><table id="vt" class="w-full text-left text-sm"></table></div>
+ <section id="vpw" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-100 border border-slate-100 text-center">
+  <div class="inline-flex items-center justify-center bg-amber-500 text-white w-14 h-14 rounded-2xl shadow-lg shadow-amber-200 mb-3 text-xl"><i class="fa-solid fa-crown"></i></div>
+  <h2 class="text-lg font-bold">VIP Password ထည့်ပါ</h2>
+  <p id="vpm" class="text-sm text-slate-500 mt-1">VIP စာမျက်နှာ ဖွင့်ရန် Password လိုအပ်ပါသည်</p>
+  <form onsubmit="vpLogin(event)" class="mt-4 space-y-3 max-w-xs mx-auto">
+   <input id="vpk" type="password" autocomplete="off" placeholder="Password" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-center text-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+   <button class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl shadow-md shadow-amber-200">ဖွင့်မည်</button>
+  </form>
  </section>
+ <div id="vmount" class="space-y-6"></div>
 </div>
 </div>
 <script>
@@ -195,34 +198,27 @@ const ready=loadKeys();
 // ဖိုင်လိုက်စစ်ရန် Key မရှိလျှင် ဖိုင်ရွေးမပေး
 f.addEventListener('click',e=>{if(AUTH)return;e.preventDefault();ready.then(()=>{if(AUTH)f.click();else openGate('file')})});
 
-// ---- VIP tab (Key လိုအပ်၊ အခမဲ့ စစ်ခွင့် မရှိ) ----
-const VMIN=1,TB='flex-1 py-2.5 rounded-xl font-bold text-sm transition ';
-let onVip=false,pendingVip=false,vseq=0,VS={k:'m',d:1};
+// ---- VIP tab (Key + Password; screen ကို encrypt လုပ်ထား) ----
+const VENC={"s":"18fd8f0f500865e1923a464362ae2f79","i":"5b768314bb0b723f7f2670f0","c":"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"};
+const TB='flex-1 py-2.5 rounded-xl font-bold text-sm transition ';
+let onVip=false,pendingVip=false,VSE=null;
+const vsearch=()=>{if(VSE)VSE()};
+async function vdec(pw){const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:unhex(VENC.s),iterations:200000},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unhex(VENC.i)},k,b(VENC.c)))}
+async function vunlock(pw){try{const code=await vdec(pw);(0,eval)(code);vpw.classList.add('hidden');vsearch();return true}catch(e){return false}}
+async function vstart(){if(VSE){vsearch();return}
+ const sp=localStorage.getItem('vp');if(sp&&await vunlock(sp))return;
+ localStorage.removeItem('vp');vpw.classList.remove('hidden')}
+async function vpLogin(ev){ev.preventDefault();vpm.className='text-sm text-slate-500 mt-1';vpm.textContent='စစ်ဆေးနေသည်...';
+ const pw=vpk.value;
+ if(await vunlock(pw)){localStorage.setItem('vp',pw);vpk.value=''}
+ else{vpm.textContent='Password မမှန်ပါ';vpm.className='text-sm text-rose-600 mt-1 font-semibold'}}
 async function tab(t_){
  if(t_==='vip'){await ready;if(!AUTH){pendingVip=true;openGate('vip');return}}
  onVip=t_==='vip';
  ['main','vip'].forEach(x=>{document.getElementById('tab-'+x).classList.toggle('hidden',x!==t_);
   document.getElementById('tb-'+x).className=TB+(x===t_?(x==='vip'?'bg-amber-500 text-white shadow':'bg-emerald-600 text-white shadow'):'text-slate-500')});
- if(onVip)vsearch()}
-const dgt=s=>key(s).replace(/\D/g,'');
-const hilite=(n,q)=>{n=String(n);const nm=n.replace(/[၀-၉]/g,c=>MM.indexOf(c)),i=nm.indexOf(q);
- return i<0?esc(n):esc(n.slice(0,i))+'<mark class="bg-amber-200 rounded px-0.5">'+esc(n.slice(i,i+q.length))+'</mark>'+esc(n.slice(i+q.length))};
-const vcmp={m:(a,b)=>(b.pre?1:0)-(a.pre?1:0),p:(a,b)=>amt(a.p)-amt(b.p),n:(a,b)=>(dgt(a.n)>dgt(b.n))-(dgt(a.n)<dgt(b.n)),d:(a,b)=>a.d-b.d};
-function vsort(k){VS=k==='m'?{k,d:1}:VS.k===k?{k,d:-VS.d}:{k,d:k==='n'?1:-1};vsearch()}
-async function vsearch(){
- if(!AUTH)return;
- const q=dgt(vq.value),my=++vseq;
- if(q.length<VMIN){vsb.innerHTML='';vt.innerHTML='';
-  vsum.innerHTML=`<p class="text-sm text-slate-400 text-center">ဂဏန်း တစ်လုံးရိုက်တာနဲ့စ၍ ပေါက်မဲစာရင်းတွင် ပါ/မပါ ချက်ချင်း ပြပါမည်</p>`;return}
- let l;try{l=await ensure()}catch(e){vsum.innerHTML='<p class="text-rose-500 text-center">စာရင်းဖတ်မရပါ</p>';return}
- if(my!==vseq)return;
- const r=[];
- l.forEach(d=>C[d]&&C[d].items.forEach(x=>{const n=dgt(x[0]);if(n.includes(q))r.push({d,n:x[0],p:x[1],full:n===q,pre:n.startsWith(q)})}));
- r.sort((a,b)=>VS.d*vcmp[VS.k](a,b)||amt(b.p)-amt(a.p)||b.d-a.d);
- const qm=toMM(q);
- vsum.innerHTML=r.length?`<div class="rounded-2xl p-4 bg-emerald-50 text-emerald-800 font-bold"><i class="fa-solid fa-circle-check"></i> <span class="font-mono">${qm}</span> ပါသော ပေါက်မဲ ${toMM(r.length)} ခု တွေ့ပါသည် (ရှေ့တူ ${toMM(r.filter(x=>x.pre).length)} ခု)</div>`
-  :`<div class="rounded-2xl p-4 bg-rose-50 text-rose-700 font-bold"><i class="fa-solid fa-circle-xmark"></i> <span class="font-mono">${qm}</span> ပါသော ပေါက်မဲ မတွေ့ပါ (မပေါက်)</div>`;
- vsb.innerHTML=r.length?[['m','ရှေ့တူဦးစား'],['p','ဆုကြီးစဉ်'],['n','ဂဏန်းစဉ်'],['d','အကြိမ်စဉ်']].map(([k,t_])=>`<button onclick="vsort('${k}')" class="px-3 py-1.5 rounded-xl text-sm font-semibold border ${VS.k===k?'bg-amber-500 text-white border-amber-500':'bg-slate-50 text-slate-600 border-slate-200'}">${t_}${VS.k===k&&k!=='m'?(VS.d>0?' ▲':' ▼'):''}</button>`).join(''):'';
- vt.innerHTML=r.length?'<tr class="text-slate-400 text-xs border-b"><th class="pb-2 pr-2 font-medium whitespace-nowrap">စဉ်</th><th class="pb-2 pr-2 font-medium whitespace-nowrap">ထီဂဏန်း</th><th class="pb-2 pr-2 font-medium whitespace-nowrap">ဆုအမျိုးအစား</th><th class="pb-2 font-medium whitespace-nowrap text-center">အကြိမ်ရေ</th></tr>'+
-  r.slice(0,300).map((x,i)=>`<tr class="border-b border-slate-100"><td class="py-3 pr-2 text-xs text-slate-400">${i+1}</td><td class="py-3 pr-2 font-bold text-slate-900 whitespace-nowrap">${hilite(x.n,q)}${x.full?' <span class="text-xs text-emerald-600">(တူညီ)</span>':x.pre?' <span class="text-xs text-amber-600">ရှေ့တူ</span>':''}</td><td class="py-3 pr-2 whitespace-nowrap"><span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${pc(x.p)}">${esc(pz(x.p))}</span></td><td class="py-3 text-center text-sm font-semibold text-slate-600">${x.d}</td></tr>`).join(''):''}
+ if(onVip)vstart()}
 </script></body></html>
