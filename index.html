@@ -1,110 +1,157 @@
 <!DOCTYPE html>
 <html lang="my"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ထီပေါက်စဉ်</title>
-<meta name="theme-color" content="#0b3a2a">
+<meta name="theme-color" content="#04301f">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>tailwind.config={theme:{extend:{colors:{
-emerald:{50:'#eef4f0',100:'#dbe8df',200:'#b4cfbd',300:'#8dbba3',500:'#2f7a5a',600:'#0f4a36',700:'#0b3a2a',800:'#082d21',900:'#06251b'},
-amber:{100:'#f6edd0',200:'#ecd98f',500:'#b8902f',800:'#6a5013'},
-gold:{300:'#e6d08e',400:'#d4b45a',500:'#b8902f'}}}}}</script>
+emerald:{50:'#e9f6ef',100:'#cfeedd',200:'#a3dcbc',300:'#64be8f',400:'#2ea36d',500:'#12895a',600:'#0b7049',700:'#08573a',800:'#06432d',900:'#04301f',950:'#021c12'},
+gold:{100:'#fbf1d2',200:'#f6e3a1',300:'#efd07a',400:'#e2b94e',500:'#c99a2e',600:'#a67c1c',700:'#7f5d12'},
+ink:{900:'#0e1a15',700:'#2b3a33',600:'#46554d',500:'#5f6d66'}}}}}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-body{font-family:'Inter','Noto Sans Myanmar','Myanmar Text',sans-serif;-webkit-font-smoothing:antialiased}
-body *{line-height:1.7!important}
+:root{--line:#e5dfcf;--ivory:#f6f3ea}
+body{font-family:'Inter','Noto Sans Myanmar','Myanmar Text',sans-serif;-webkit-font-smoothing:antialiased;background:var(--ivory);color:#0e1a15}
+body *{line-height:1.65!important}
 body i{line-height:1!important}
 .font-mono,td,input{font-variant-numeric:tabular-nums}
+/* header */
+.hdr{background:radial-gradient(90% 120% at 85% -10%,rgba(226,185,78,.22),transparent 55%),radial-gradient(70% 90% at 0% 0%,#0b7049 0%,transparent 60%),linear-gradient(160deg,#06432d 0%,#04301f 55%,#021c12 100%);position:relative}
+.hdr::after{content:"";position:absolute;inset:0;opacity:.07;pointer-events:none;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:18px 18px}
+.foil{background:linear-gradient(135deg,#f8e7a8 0%,#e2b94e 38%,#f6e3a1 58%,#b8862a 100%)}
+.gold-text{background:linear-gradient(180deg,#fff6d6 0%,#efd07a 50%,#c99a2e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.1em 0}
+/* cards */
+.card{background:#fff;border:1px solid var(--line);border-radius:1.5rem;box-shadow:0 1px 2px rgba(14,26,21,.05),0 18px 40px -18px rgba(4,48,31,.28)}
+.ico{display:inline-flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;border-radius:.75rem;background:#e9f6ef;color:#08573a;flex-shrink:0}
+.field{background:#fff;border:1.5px solid #d3ccb8;color:#0e1a15;transition:border-color .15s,box-shadow .15s}
+.field::placeholder{color:#8a8574}
+.field:focus{outline:none;border-color:#0b7049;box-shadow:0 0 0 4px rgba(18,137,90,.15)}
+.field-gold:focus{border-color:#c99a2e;box-shadow:0 0 0 4px rgba(201,154,46,.2)}
+select.field{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2308573a' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.75rem}
+/* tables */
+.tbl tr:first-child th{background:#f4f0e4;color:#5a5340;font-weight:700;font-size:.75rem;padding:.65rem .75rem;white-space:nowrap}
+.tbl tr:first-child th:first-child{border-radius:.75rem 0 0 .75rem}
+.tbl tr:first-child th:last-child{border-radius:0 .75rem .75rem 0}
+.tbl td{padding:.8rem .75rem;border-bottom:1px solid #efeadc}
+.tbl tr:not(:first-child):hover td{background:#fbf9f2}
+/* ticket gate */
 .tk-top{-webkit-mask:radial-gradient(12px at 0 100%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(12px at 100% 100%,#0000 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(12px at 0 100%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(12px at 100% 100%,#0000 97%,#000) right/51% 100% no-repeat}
 .tk-bot{position:relative;-webkit-mask:radial-gradient(12px at 0 0,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(12px at 100% 0,#0000 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(12px at 0 0,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(12px at 100% 0,#0000 97%,#000) right/51% 100% no-repeat}
-.tk-bot::before{content:"";position:absolute;top:0;left:22px;right:22px;border-top:2px dashed #d9c58a}
-#gk:focus{outline:none;box-shadow:0 0 0 2px #b8902f}
+.tk-bot::before{content:"";position:absolute;top:0;left:22px;right:22px;border-top:2px dashed #d9bf74}
+#gk:focus{outline:none;border-color:#c99a2e;box-shadow:0 0 0 4px rgba(201,154,46,.22)}
+@keyframes pop{0%{opacity:0;transform:translateY(8px) scale(.98)}100%{opacity:1;transform:none}}
+#res>div{animation:pop .35s ease-out}
+:focus-visible{outline:3px solid rgba(201,154,46,.6);outline-offset:2px}
 </style></head>
-<body class="bg-[#eef2ef] min-h-screen text-slate-800">
-<div id="gate" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4 py-6" style="background:radial-gradient(120% 90% at 50% 0%,rgba(20,97,74,.94) 0%,rgba(11,58,42,.95) 45%,rgba(6,37,27,.97) 100%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)">
- <div class="w-full max-w-sm" style="filter:drop-shadow(0 24px 40px rgba(0,0,0,.45))">
+<body class="min-h-screen">
+
+<!-- Login gate -->
+<div id="gate" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4 py-6" style="background:radial-gradient(120% 90% at 50% 0%,rgba(11,112,73,.95) 0%,rgba(4,48,31,.96) 50%,rgba(2,28,18,.98) 100%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)">
+ <div class="w-full max-w-sm" style="filter:drop-shadow(0 28px 48px rgba(0,0,0,.5))">
   <div class="tk-top bg-white rounded-t-3xl px-8 pt-10 pb-7 text-center">
-   <div class="inline-flex items-center justify-center bg-emerald-700 text-gold-300 w-16 h-16 rounded-full ring-4 ring-gold-300/50 mb-4 text-2xl"><i class="fa-solid fa-ticket"></i></div>
-   <h1 class="text-xl font-bold text-emerald-800">ဝင်ရောက်ရန် Key ထည့်ပါ</h1>
-   <p id="gmsg" class="text-sm text-slate-500 mt-2">ခဏစောင့်ပါ...</p>
+   <div class="foil inline-flex items-center justify-center text-emerald-900 w-16 h-16 rounded-full ring-4 ring-gold-200 mb-4 text-2xl shadow-lg"><i class="fa-solid fa-key"></i></div>
+   <h1 class="text-xl font-bold text-emerald-900">ဝင်ရောက်ရန် Key ထည့်ပါ</h1>
+   <p id="gmsg" class="text-sm text-ink-600 mt-2">ခဏစောင့်ပါ...</p>
   </div>
   <div class="tk-bot bg-white rounded-b-3xl px-8 pt-7 pb-6 text-center">
-   <form id="gform" class="hidden space-y-3" onsubmit="login(event)">
-    <input id="gk" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-center font-mono text-lg tracking-widest uppercase">
-    <button class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 active:scale-[.98] transition text-white font-semibold rounded-xl shadow-lg shadow-emerald-700/30">ဝင်မည်</button>
+   <form id="gform" class="hidden space-y-3 mb-3" onsubmit="login(event)">
+    <input id="gk" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX" class="w-full px-4 py-3.5 bg-[#faf8f1] border-[1.5px] border-[#d3ccb8] rounded-xl text-center font-mono text-lg font-bold tracking-widest uppercase text-emerald-900 placeholder:text-[#b3ad9b]">
+    <button class="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 active:scale-[.98] transition text-white font-bold rounded-xl shadow-lg shadow-emerald-900/30"><i class="fa-solid fa-unlock-keyhole mr-1"></i> ဝင်မည်</button>
    </form>
-   <p class="text-xs text-slate-400">Key မရှိပါက ဆိုင်ရှင်ထံ တောင်းခံပါ</p>
-   <button type="button" onclick="closeGate()" class="mt-3 text-sm text-slate-500 underline">ပိတ်မည်</button>
+   <p class="text-xs text-ink-500">Key မရှိပါက ဆိုင်ရှင်ထံ တောင်းခံပါ</p>
+   <button type="button" onclick="closeGate()" class="mt-3 px-4 py-1.5 text-sm font-semibold text-ink-600 hover:text-emerald-800 rounded-lg hover:bg-slate-100">ပိတ်မည်</button>
   </div>
  </div>
 </div>
-<div id="app" class="max-w-4xl mx-auto px-4 py-6 sm:py-10 space-y-6">
-<header class="text-center">
- <div class="inline-flex items-center justify-center bg-emerald-700 text-gold-300 w-16 h-16 rounded-2xl shadow-lg shadow-emerald-200 mb-3 text-2xl"><i class="fa-solid fa-ticket"></i></div>
- <h1 class="text-2xl sm:text-3xl font-bold text-emerald-800">ထီပေါက်စဉ်</h1>
- </header>
 
-<div id="hl" class="hidden bg-gradient-to-br from-emerald-600 to-emerald-800 text-gold-300 rounded-3xl p-6 text-center shadow-xl shadow-emerald-200 border border-gold-400/40">
- <p class="text-sm font-semibold"><i class="fa-solid fa-star"></i> ယခုလ <i class="fa-solid fa-star"></i></p>
- <p id="hn" class="text-2xl sm:text-4xl font-bold mt-1"></p>
- <p id="hs" class="text-sm mt-2 font-semibold"></p>
-</div>
+<!-- Header / hero -->
+<header class="hdr text-white">
+ <div class="relative z-10 max-w-4xl mx-auto px-4 pt-6 pb-24 sm:pt-8 sm:pb-28">
+  <div class="flex items-center gap-3">
+   <div class="foil w-12 h-12 rounded-2xl flex items-center justify-center text-emerald-900 text-xl shadow-lg shadow-black/30"><i class="fa-solid fa-ticket"></i></div>
+   <div>
+    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">ထီပေါက်စဉ်</h1>
+    <p class="text-xs sm:text-sm text-emerald-100/85">ထီလက်မှတ် ပေါက်/မပေါက် စစ်ဆေးရန်</p>
+   </div>
+  </div>
+  <div id="hl" class="hidden mt-8 text-center">
+   <p class="inline-flex items-center gap-2 text-xs font-bold text-gold-200 bg-white/10 ring-1 ring-gold-300/40 px-3.5 py-1 rounded-full"><i class="fa-solid fa-star text-[10px]"></i> ယခုလ <i class="fa-solid fa-star text-[10px]"></i></p>
+   <p id="hn" class="gold-text text-2xl sm:text-4xl font-bold mt-3"></p>
+   <p id="hs" class="text-sm mt-1 text-emerald-100 font-semibold"></p>
+  </div>
+ </div>
+</header>
 
-<section class="bg-white rounded-3xl p-4 sm:p-6 shadow-xl shadow-slate-100 border border-slate-100">
- <h2 class="text-lg font-bold mb-3"><i class="fa-solid fa-calendar-check text-emerald-600"></i> ထီဖွင့်ပွဲ အကြိမ်ရေ ရွေးပါ</h2>
- <select id="sel" onchange="pick()" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-lg font-bold"><option>ဖတ်နေသည်...</option></select>
- <p class="text-xs text-slate-400 mt-2">"အကြိမ်အားလုံး" ဆိုလျှင် တစ်နှစ်စာလုံး ရှာပေးပါမည် (ဖတ်ရန် အချိန်ယူနိုင်သည်)။</p>
+<div id="app" class="relative z-10 max-w-4xl mx-auto px-4 -mt-16 sm:-mt-20 pb-12 space-y-5">
+
+<section class="card p-4 sm:p-6">
+ <label for="sel" class="flex items-center gap-3 mb-3"><span class="ico"><i class="fa-solid fa-calendar-check"></i></span><span class="text-base sm:text-lg font-bold text-ink-900">ထီဖွင့်ပွဲ အကြိမ်ရေ ရွေးပါ</span></label>
+ <select id="sel" onchange="pick()" class="field w-full px-4 py-3.5 rounded-xl text-lg font-bold text-emerald-900 cursor-pointer"><option>ဖတ်နေသည်...</option></select>
+ <p class="text-xs text-ink-500 mt-2"><i class="fa-solid fa-circle-info mr-1 text-gold-500"></i>"အကြိမ်အားလုံး" ဆိုလျှင် တစ်နှစ်စာလုံး ရှာပေးပါမည် (ဖတ်ရန် အချိန်ယူနိုင်သည်)။</p>
 </section>
 
-<nav class="flex gap-2 bg-white rounded-2xl p-1.5 shadow-lg shadow-slate-100 border border-slate-100">
- <button id="tb-main" onclick="tab('main')" class="flex-1 py-2.5 rounded-xl font-bold text-sm transition bg-emerald-600 text-white shadow"><i class="fa-solid fa-ticket"></i> ပင်မ</button>
- <button id="tb-vip" onclick="tab('vip')" class="flex-1 py-2.5 rounded-xl font-bold text-sm transition text-slate-500"><i class="fa-solid fa-crown"></i> VIP</button>
+<nav class="sticky top-2 z-30 flex gap-1.5 bg-white/90 backdrop-blur rounded-2xl p-1.5 border border-[#e5dfcf] shadow-lg shadow-emerald-900/10">
+ <button id="tb-main" onclick="tab('main')" class="flex-1 py-3 rounded-xl font-bold text-sm transition bg-emerald-700 text-white shadow-md shadow-emerald-900/25"><i class="fa-solid fa-ticket mr-1"></i> ပင်မ</button>
+ <button id="tb-vip" onclick="tab('vip')" class="flex-1 py-3 rounded-xl font-bold text-sm transition text-ink-600 hover:bg-slate-100"><i class="fa-solid fa-crown mr-1"></i> VIP</button>
 </nav>
-<div id="tab-main" class="space-y-6">
-<section class="bg-white rounded-3xl p-4 sm:p-8 shadow-xl shadow-slate-100 border border-slate-100">
- <h2 class="text-lg font-bold mb-4"><i class="fa-solid fa-barcode text-emerald-600"></i> ထီနံပါတ် ရိုက်ထည့်ပါ</h2>
- <div class="relative">
-  <i class="fa-solid fa-hashtag absolute left-4 top-5 text-slate-400"></i>
-  <input id="s" placeholder="ဥပမာ - က-၅၁၄၂၃၄" onkeydown="if(event.key==='Enter')one()" class="w-full pl-12 pr-28 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white shadow-inner">
-  <button onclick="one()" class="absolute right-2 top-2 bottom-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 rounded-xl shadow-md shadow-emerald-200">စစ်မည် <i class="fa-solid fa-arrow-right"></i></button>
+
+<div id="tab-main" class="space-y-5">
+<section class="card p-4 sm:p-7">
+ <div class="flex items-center justify-between gap-3 mb-4 flex-wrap">
+  <h2 class="flex items-center gap-3 text-base sm:text-lg font-bold text-ink-900"><span class="ico"><i class="fa-solid fa-barcode"></i></span> ထီနံပါတ် ရိုက်ထည့်ပါ</h2>
+  <p id="fl" class="empty:hidden text-xs font-bold text-emerald-800 bg-emerald-50 ring-1 ring-emerald-200 px-3 py-1 rounded-full"></p>
  </div>
- <p class="text-xs text-slate-400 mt-2">ထီအပြည့်အစုံ ရိုက်ပါ။ မြန်မာ/အင်္ဂလိပ် ဂဏန်း နှစ်မျိုးလုံး ရပြီး "-" ထည့်/မထည့် ရပါသည်။</p>
-<p id="fl" class="text-sm text-emerald-700 font-semibold mt-3"></p>
+ <div class="flex flex-col sm:flex-row gap-2.5">
+  <div class="relative flex-1">
+   <i class="fa-solid fa-hashtag absolute left-4 top-1/2 -translate-y-1/2 text-emerald-600"></i>
+   <input id="s" placeholder="ဥပမာ - က-၅၁၄၂၃၄" onkeydown="if(event.key==='Enter')one()" class="field w-full pl-11 pr-4 py-4 rounded-2xl text-lg font-bold">
+  </div>
+  <button onclick="one()" class="sm:w-auto w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[.98] transition text-white font-bold px-7 py-4 rounded-2xl shadow-lg shadow-emerald-900/25">စစ်မည် <i class="fa-solid fa-arrow-right ml-1"></i></button>
+ </div>
+ <p class="text-xs text-ink-500 mt-2.5">ထီအပြည့်အစုံ ရိုက်ပါ။ မြန်မာ/အင်္ဂလိပ် ဂဏန်း နှစ်မျိုးလုံး ရပြီး "-" ထည့်/မထည့် ရပါသည်။</p>
 </section>
 
 <div id="res" class="hidden"></div>
 
-<section class="bg-white rounded-3xl p-4 sm:p-8 shadow-xl shadow-slate-100 border border-slate-100">
- <h2 class="text-lg font-bold mb-1"><i class="fa-solid fa-file-excel text-emerald-600"></i> ဖိုင်လိုက် စစ်ရန်</h2>
- <p class="text-xs text-slate-400 mb-3">Excel (.xlsx) / CSV / TXT ဖိုင် ရပါသည်။ ပထမကော်လံတွင် ထီနံပါတ်အပြည့်အစုံများ ထားပါ</p>
- <label for="f" class="flex items-center gap-3 p-4 border-2 border-dashed border-emerald-300 bg-emerald-50 rounded-2xl cursor-pointer active:bg-emerald-100">
-  <span class="w-11 h-11 shrink-0 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg"><i class="fa-solid fa-cloud-arrow-up"></i></span>
-  <span class="min-w-0"><span class="block font-semibold text-emerald-900">ဖိုင်ရွေးရန်</span><span id="fn" class="block text-xs text-slate-500 truncate">ဖိုင်မရွေးရသေးပါ</span></span>
+<section class="card p-4 sm:p-7">
+ <h2 class="flex items-center gap-3 text-base sm:text-lg font-bold text-ink-900 mb-1"><span class="ico"><i class="fa-solid fa-file-excel"></i></span> ဖိုင်လိုက် စစ်ရန်</h2>
+ <p class="text-xs text-ink-500 mb-4 sm:ml-12">Excel (.xlsx) / CSV / TXT ဖိုင် ရပါသည်။ ပထမကော်လံတွင် ထီနံပါတ်အပြည့်အစုံများ ထားပါ</p>
+ <label for="f" class="group flex items-center gap-4 p-4 border-2 border-dashed border-emerald-300 bg-emerald-50/70 hover:bg-emerald-50 hover:border-emerald-500 rounded-2xl cursor-pointer transition">
+  <span class="w-12 h-12 shrink-0 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-lg shadow-md shadow-emerald-900/20 group-hover:scale-105 transition"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+  <span class="min-w-0"><span class="block font-bold text-emerald-900">ဖိုင်ရွေးရန်</span><span id="fn" class="block text-xs text-ink-600 truncate">ဖိုင်မရွေးရသေးပါ</span></span>
  </label>
  <input type="file" id="f" accept=".xlsx,.xls,.csv,.txt" class="hidden">
  <div id="sum" class="mt-4"></div>
- <div class="overflow-x-auto"><table id="t" class="w-full text-left text-sm"></table></div>
+ <div class="overflow-x-auto mt-2"><table id="t" class="tbl w-full text-left text-sm"></table></div>
 </section>
 
-<section class="bg-white rounded-3xl p-4 sm:p-8 shadow-xl shadow-slate-100 border border-slate-100">
- <div class="flex flex-col gap-3 mb-3">
-  <h2 class="text-lg font-bold"><i class="fa-solid fa-clipboard-list text-emerald-600"></i> ပေါက်မဲစာရင်း (<span id="lc">0</span>)</h2>
-  <input id="lq" oninput="list()" placeholder="နံပါတ်ရှာရန်..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+<section class="card p-4 sm:p-7">
+ <div class="flex flex-col gap-3 mb-4">
+  <h2 class="flex items-center gap-3 text-base sm:text-lg font-bold text-ink-900"><span class="ico"><i class="fa-solid fa-clipboard-list"></i></span> ပေါက်မဲစာရင်း <span class="text-sm font-bold text-emerald-800 bg-emerald-50 ring-1 ring-emerald-200 px-2.5 py-0.5 rounded-full"><span id="lc">0</span></span></h2>
+  <div class="relative">
+   <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-ink-500 text-sm"></i>
+   <input id="lq" oninput="list()" placeholder="နံပါတ်ရှာရန်..." class="field w-full pl-10 pr-4 py-3 rounded-xl text-sm font-semibold">
+  </div>
  </div>
- <div class="overflow-x-auto"><table id="lt" class="w-full text-left text-sm"></table></div>
- <p class="text-xs text-slate-400 mt-2">အတန်း ၃၀၀ အထိသာ ပြထားသည် - နံပါတ်ရှာ၍ ကြည့်ပါ။ ရှေ့ဂဏန်းသာပါသော စာရင်းသည် ထိုဂဏန်းဖြင့်စသော ထီအားလုံး ပေါက်ပါသည်။</p>
+ <div class="overflow-x-auto"><table id="lt" class="tbl w-full text-left text-sm"></table></div>
+ <p class="text-xs text-ink-500 mt-3">အတန်း ၃၀၀ အထိသာ ပြထားသည် - နံပါတ်ရှာ၍ ကြည့်ပါ။ ရှေ့ဂဏန်းသာပါသော စာရင်းသည် ထိုဂဏန်းဖြင့်စသော ထီအားလုံး ပေါက်ပါသည်။</p>
 </section>
 </div>
-<div id="tab-vip" class="hidden space-y-6">
- <section class="bg-white rounded-3xl p-4 sm:p-8 shadow-xl shadow-slate-100 border border-slate-100">
-  <h2 class="text-lg font-bold mb-3"><i class="fa-solid fa-crown text-amber-500"></i> ပေါက်မဲတွင် ဂဏန်းပါ/မပါ စစ်ရန်</h2>
-  <input id="vq" inputmode="numeric" maxlength="6" oninput="vsearch()" placeholder="ဂဏန်း ရိုက်ပါ (ဥပမာ - 5)" class="w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-2xl font-mono font-bold tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white shadow-inner">
+
+<div id="tab-vip" class="hidden space-y-5">
+ <section class="card p-4 sm:p-7 relative overflow-hidden">
+  <div class="absolute inset-x-0 top-0 h-1 foil"></div>
+  <h2 class="flex items-center gap-3 text-base sm:text-lg font-bold text-ink-900 mb-4"><span class="ico" style="background:#fbf1d2;color:#a67c1c"><i class="fa-solid fa-crown"></i></span> ပေါက်မဲတွင် ဂဏန်းပါ/မပါ စစ်ရန်</h2>
+  <input id="vq" inputmode="numeric" maxlength="6" oninput="vsearch()" placeholder="ဂဏန်း ရိုက်ပါ (ဥပမာ - 5)" class="field field-gold w-full px-4 py-4 rounded-2xl text-2xl font-mono font-bold tracking-widest text-center text-emerald-900 bg-[#fffdf6]">
   <div id="vsum" class="mt-4"></div>
   <div id="vsb" class="flex flex-wrap gap-2 mt-3"></div>
-  <div class="overflow-x-auto mt-3"><table id="vt" class="w-full text-left text-sm"></table></div>
+  <div class="overflow-x-auto mt-3"><table id="vt" class="tbl w-full text-left text-sm"></table></div>
  </section>
 </div>
+<p class="text-center text-xs text-ink-500 pt-2">© ထီပေါက်စဉ်</p>
 </div>
+
 <script>
 const MM='၀၁၂၃၄၅၆၇၈၉';
 const key=s=>String(s??'').replace(/[၀-၉]/g,c=>MM.indexOf(c)).replace(/[\s\-\/.]/g,'').toUpperCase();
@@ -120,22 +167,24 @@ async function load(d){
  C[d]={items,idx};
 }
 const pz=p=>{p=String(p);const m=p.match(/[၀-၉0-9][၀-၉0-9,]*/),n=/သိန်း/.test(p)?'သိန်း':/သောင်း/.test(p)?'သောင်း':'';return m&&n?m[0]+' '+n:p};
-const pc=p=>amt(p)>=1e8?'bg-amber-100 text-amber-800':'bg-emerald-100 text-emerald-800';
+const pc=p=>amt(p)>=1e8?'bg-gradient-to-r from-gold-200 to-gold-300 text-gold-700 ring-1 ring-gold-400':'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200';
 const toMM=n=>String(n).replace(/\d/g,d=>MM[d]);
+const drawPill=d=>`<span class="inline-flex justify-center min-w-[2.5rem] px-2 py-0.5 rounded-lg bg-slate-100 text-ink-700 font-bold text-sm">${d}</span>`;
+const TH='<tr><th class="w-12">စဉ်</th><th>ထီဂဏန်း</th><th>ဆုအမျိုးအစား</th><th class="text-center">အကြိမ်ရေ</th></tr>';
 const sel_=()=>sel.value==='all'?draws:[+sel.value];
 async function ensure(){const l=sel_();await Promise.all(l.map(load));return l}
 function find(k,l){const out=[],L=/^[က-အ]\d/.test(k)?1:0;if(!L)return out;
  for(const d of l){const c=C[d];if(!c)continue;
   for(let n=L+1;n<=k.length;n++){const m=c.idx.get(k.slice(0,n));if(m)m.forEach(x=>out.push({d,n:x[0],p:x[1],full:n===k.length,dg:n-L}))}}
  return out.sort((a,b)=>amt(b.p)-amt(a.p))}
-async function pick(){lc.textContent='...';try{await ensure()}catch(e){lt.innerHTML='<tr><td class="p-4 text-rose-500">ဖိုင်ဖတ်မရပါ</td></tr>';return}res.className='hidden';list();if(onVip)vsearch();
+async function pick(){lc.textContent='...';try{await ensure()}catch(e){lt.innerHTML='<tr><td class="p-4 text-rose-600 font-semibold">ဖိုင်ဖတ်မရပါ</td></tr>';return}res.className='hidden';list();if(onVip)vsearch();
  hs.textContent=sel.value==='all'?'အကြိမ်အားလုံးကို စစ်ဆေးနေသည်':(sel.value==draws[0]?'':`ယခု ရွေးထားသည် - (${toMM(sel.value)}) ကြိမ်မြောက်`)}
 function list(){
- if(!AUTH){lc.textContent='🔒';lt.innerHTML='<tr><td class="p-6 text-center text-slate-500">🔒 ပေါက်မဲစာရင်း ကြည့်ရန် Key လိုအပ်ပါသည်<br><button onclick="openGate(\'list\')" class="mt-3 px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-semibold">Key ထည့်မည်</button></td></tr>';return}const l=sel_(),q=key(lq.value);let r=[];
+ if(!AUTH){lc.textContent='🔒';lt.innerHTML='<tr><td class="!border-0"><div class="py-8 text-center"><div class="foil w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-emerald-900 text-xl shadow-md"><i class="fa-solid fa-lock"></i></div><p class="mt-3 font-semibold text-ink-700">ပေါက်မဲစာရင်း ကြည့်ရန် Key လိုအပ်ပါသည်</p><button onclick="openGate(\'list\')" class="mt-4 px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold shadow-md shadow-emerald-900/25"><i class="fa-solid fa-key mr-1"></i> Key ထည့်မည်</button></div></td></tr>';return}const l=sel_(),q=key(lq.value);let r=[];
  l.forEach(d=>C[d]&&C[d].items.forEach(x=>{if(!q||key(x[0]).includes(q))r.push({d,n:x[0],p:x[1]})}));
  r.sort((a,b)=>amt(b.p)-amt(a.p)||b.d-a.d);lc.textContent=r.length;
- lt.innerHTML='<tr class="text-slate-400 text-xs border-b"><th class="pb-2 pr-2 font-medium whitespace-nowrap">စဉ်</th><th class="pb-2 pr-2 font-medium whitespace-nowrap">ထီဂဏန်း</th><th class="pb-2 pr-2 font-medium whitespace-nowrap">ဆုအမျိုးအစား</th><th class="pb-2 font-medium whitespace-nowrap text-center">အကြိမ်ရေ</th></tr>'+
- (r.slice(0,300).map((x,i)=>`<tr class="border-b border-slate-100"><td class="py-3 pr-2 text-xs text-slate-400">${i+1}</td><td class="py-3 pr-2 font-bold text-slate-900 whitespace-nowrap">${esc(x.n)}</td><td class="py-3 pr-2 whitespace-nowrap"><span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${pc(x.p)}">${esc(pz(x.p))}</span></td><td class="py-3 text-center text-sm font-semibold text-slate-600">${x.d}</td></tr>`).join('')||'<tr><td colspan="4" class="p-6 text-center text-slate-400">စာရင်းမရှိသေးပါ</td></tr>')}
+ lt.innerHTML=TH+
+ (r.slice(0,300).map((x,i)=>`<tr><td class="text-xs text-ink-500 font-semibold">${i+1}</td><td class="font-bold text-ink-900 text-[15px] whitespace-nowrap">${esc(x.n)}</td><td class="whitespace-nowrap"><span class="inline-block px-3 py-1 rounded-full text-xs font-bold ${pc(x.p)}">${esc(pz(x.p))}</span></td><td class="text-center">${drawPill(x.d)}</td></tr>`).join('')||'<tr><td colspan="4" class="p-8 text-center text-ink-500 font-semibold">စာရင်းမရှိသေးပါ</td></tr>')}
 (async()=>{
  try{const r=await fetch('index.json?t='+Date.now());if(!r.ok)throw 0;draws=(await r.json()).draws.sort((a,b)=>b-a)}catch(e){sel.innerHTML='<option>စာရင်း မရှိသေးပါ</option>';return}
  sel.innerHTML=draws.map((d,i)=>`<option value="${d}">အကြိမ် ${d}${i?'':' (နောက်ဆုံး)'}</option>`).join('')+'<option value="all">အကြိမ်အားလုံး</option>';
@@ -148,12 +197,16 @@ async function one(){
  let l;try{l=await ensure()}catch(e){return alert('စာရင်းဖတ်မရပါ')}
  if(!AUTH){localStorage.setItem('fc',used()+1);showLeft()}
  const m=find(k,l),r=document.getElementById('res');r.className='';
- r.innerHTML=m.length?`<div class="bg-gradient-to-r from-emerald-600 to-emerald-800 rounded-3xl p-4 sm:p-8 text-white shadow-xl shadow-emerald-200 flex items-center gap-4">
-  <div class="w-16 h-16 bg-gold-300 text-emerald-800 rounded-2xl flex items-center justify-center text-3xl shrink-0"><i class="fa-solid fa-trophy"></i></div>
-  <div><p class="text-2xl font-bold">🎉 ဂုဏ်ယူပါတယ်! ဆုပေါက်ပါသည်</p>${m.map(x=>`<p class="mt-1 text-lg">အကြိမ် ${x.d} - <b>${esc(x.p)}</b> <span class="text-emerald-100 text-sm">(${esc(x.n)} - ${x.full?'အပြည့်အစုံတူ':'အက္ခရာနှင့် ရှေ့ဂဏန်း '+x.dg+' လုံးတူ'})</span></p>`).join('')}</div></div>`
- :`<div class="bg-white border border-rose-200 rounded-3xl p-4 sm:p-8 shadow-xl shadow-slate-100 flex items-center gap-4">
-  <div class="w-16 h-16 bg-rose-100 text-rose-500 rounded-2xl flex items-center justify-center text-3xl shrink-0"><i class="fa-regular fa-face-frown"></i></div>
-  <div><p class="text-xl font-bold">မပေါက်ပါ</p><p class="text-slate-500 text-sm mt-1"><span class="font-mono">${esc(raw)}</span> သည် ရွေးထားသော အကြိမ်တွင် မတွေ့ပါ။</p></div></div>`;
+ r.innerHTML=m.length?`<div class="relative overflow-hidden rounded-3xl p-5 sm:p-8 text-white bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-950 ring-1 ring-gold-400/60 shadow-2xl shadow-emerald-900/40">
+  <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gold-400/20 blur-2xl"></div>
+  <div class="relative flex items-start gap-4">
+   <div class="foil w-16 h-16 text-emerald-900 rounded-2xl flex items-center justify-center text-3xl shrink-0 shadow-lg shadow-black/30"><i class="fa-solid fa-trophy"></i></div>
+   <div class="min-w-0 flex-1"><p class="gold-text text-xl sm:text-2xl font-bold">🎉 ဂုဏ်ယူပါတယ်! ဆုပေါက်ပါသည်</p>
+   <div class="mt-3 space-y-2">${m.map(x=>`<div class="bg-white/10 ring-1 ring-white/15 rounded-xl px-4 py-2.5"><p class="text-base sm:text-lg font-bold">အကြိမ် ${x.d} - <span class="text-gold-200">${esc(x.p)}</span></p><p class="text-emerald-100 text-xs sm:text-sm">${esc(x.n)} · ${x.full?'အပြည့်အစုံတူ':'အက္ခရာနှင့် ရှေ့ဂဏန်း '+x.dg+' လုံးတူ'}</p></div>`).join('')}</div></div></div></div>`
+ :`<div class="card border-l-[6px] !border-l-rose-500 p-5 sm:p-7 flex items-center gap-4">
+  <div class="w-16 h-16 bg-rose-50 text-rose-600 ring-1 ring-rose-200 rounded-2xl flex items-center justify-center text-3xl shrink-0"><i class="fa-regular fa-face-frown"></i></div>
+  <div><p class="text-xl font-bold text-ink-900">မပေါက်ပါ</p><p class="text-ink-600 text-sm mt-1"><span class="font-mono font-bold text-ink-900">${esc(raw)}</span> သည် ရွေးထားသော အကြိမ်တွင် မတွေ့ပါ။</p></div></div>`;
+ r.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 f.onchange=async e=>{const file=e.target.files[0];if(!file)return;if(!AUTH){e.target.value='';return}fn.textContent=file.name;let nums,l;
  try{l=await ensure();
@@ -163,9 +216,9 @@ f.onchange=async e=>{const file=e.target.files[0];if(!file)return;if(!AUTH){e.ta
  nums=nums.map(x=>String(x??'').trim()).filter(Boolean);
  if(nums.length&&/number|နံပါတ်|ထီ/i.test(nums[0]))nums.shift();
  const rows=nums.map(n=>({n,m:find(key(n),l)})).sort((a,b)=>amt(b.m[0]?.p)-amt(a.m[0]?.p)),w=rows.filter(r=>r.m.length).length;
- sum.innerHTML=`<div class="rounded-2xl p-4 ${w?'bg-emerald-50 text-emerald-800':'bg-slate-50 text-slate-600'} font-bold">စုစုပေါင်း ${rows.length} စောင် - ပေါက် ${w} စောင်</div>`;
- t.innerHTML='<tr class="text-slate-400 text-xs border-b"><th class="p-2">နံပါတ်</th><th class="p-2">ရလဒ်</th></tr>'+rows.map(r=>
- `<tr class="${r.m.length?'bg-emerald-50 font-semibold':''} border-b border-slate-100"><td class="p-2 font-mono">${esc(r.n)}</td><td class="p-2">${r.m.length?r.m.map(x=>'🎉 အကြိမ် '+x.d+' - '+esc(x.p)).join('<br>'):'<span class="text-slate-400">မပေါက်</span>'}</td></tr>`).join('')};
+ sum.innerHTML=`<div class="grid grid-cols-2 gap-3"><div class="rounded-2xl p-4 bg-slate-50 ring-1 ring-slate-200"><p class="text-xs font-semibold text-ink-600">စုစုပေါင်း</p><p class="text-2xl font-bold text-ink-900">${rows.length} <span class="text-sm font-semibold">စောင်</span></p></div><div class="rounded-2xl p-4 ${w?'bg-emerald-700 text-white shadow-lg shadow-emerald-900/25':'bg-slate-50 ring-1 ring-slate-200 text-ink-900'}"><p class="text-xs font-semibold ${w?'text-emerald-100':'text-ink-600'}">ပေါက်</p><p class="text-2xl font-bold">${w} <span class="text-sm font-semibold">စောင်</span></p></div></div>`;
+ t.innerHTML='<tr><th>နံပါတ်</th><th>ရလဒ်</th></tr>'+rows.map(r=>
+ `<tr class="${r.m.length?'bg-emerald-50':''}"><td class="font-mono font-bold text-ink-900 whitespace-nowrap">${r.m.length?'<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>':''}${esc(r.n)}</td><td>${r.m.length?r.m.map(x=>'<span class="font-bold text-emerald-800">🎉 အကြိမ် '+x.d+' - '+esc(x.p)+'</span>').join('<br>'):'<span class="text-ink-500">မပေါက်</span>'}</td></tr>`).join('')};
 
 // ---- Login key gate + အခမဲ့ စစ်ခွင့် ----
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -187,13 +240,13 @@ const MSG={limit:'အခမဲ့ စစ်ခွင့် (၁၀) ကြိမ
 async function openGate(reason){
  await ready;gate.classList.remove('hidden');
  gform.classList.toggle('hidden',KS!=='ok');
- if(KS==='ok'){gmsg.className='text-sm text-slate-600 mt-2';gmsg.textContent=MSG[reason]||'Key ထည့်ပါ'}
+ if(KS==='ok'){gmsg.className='text-sm text-ink-600 mt-2';gmsg.textContent=MSG[reason]||'Key ထည့်ပါ';setTimeout(()=>gk.focus(),50)}
  else gerr(KS==='none'?'Login စနစ် မပြင်ဆင်ရသေးပါ - ဆိုင်ရှင်ထံ ဆက်သွယ်ပါ':'ချိတ်ဆက်၍မရပါ - အင်တာနက် စစ်ပါ')}
 const closeGate=()=>{gate.classList.add('hidden');pendingVip=false};
 async function allow(kind){await ready;if(AUTH)return true;
  if(kind==='check'&&used()<FREE)return true;
  openGate(kind==='check'?'limit':kind);return false}
-async function login(ev){ev.preventDefault();gmsg.className='text-sm text-slate-500 mt-2';gmsg.textContent='စစ်ဆေးနေသည်...';
+async function login(ev){ev.preventDefault();gmsg.className='text-sm text-ink-600 mt-2';gmsg.textContent='စစ်ဆေးနေသည်...';
  const r=await verify(gk.value,KL);
  if(r==='ok'){const goVip=pendingVip;localStorage.setItem('lk',gk.value);AUTH=true;gk.value='';closeGate();showLeft();list();if(goVip)tab('vip')}
  else gerr(r==='exp'?'Key သက်တမ်းကုန်ပြီးပါပြီ':'Key မမှန်ပါ')}
@@ -211,35 +264,36 @@ async function loadKeys(){
 const ready=loadKeys();
 // ဖိုင်လိုက်စစ်ရန် Key မရှိလျှင် ဖိုင်ရွေးမပေး
 f.addEventListener('click',e=>{if(AUTH)return;e.preventDefault();ready.then(()=>{if(AUTH)f.click();else openGate('file')})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gate.classList.contains('hidden'))closeGate()});
 
 // ---- VIP tab (Key လိုအပ်၊ အခမဲ့ စစ်ခွင့် မရှိ) ----
-const VMIN=1,TB='flex-1 py-2.5 rounded-xl font-bold text-sm transition ';
+const VMIN=1,TB='flex-1 py-3 rounded-xl font-bold text-sm transition ';
 let onVip=false,pendingVip=false,vseq=0,VS={k:'m',d:1};
 async function tab(t_){
  if(t_==='vip'){await ready;if(!AUTH){pendingVip=true;openGate('vip');return}}
  onVip=t_==='vip';
  ['main','vip'].forEach(x=>{document.getElementById('tab-'+x).classList.toggle('hidden',x!==t_);
-  document.getElementById('tb-'+x).className=TB+(x===t_?(x==='vip'?'bg-amber-500 text-white shadow':'bg-emerald-600 text-white shadow'):'text-slate-500')});
+  document.getElementById('tb-'+x).className=TB+(x===t_?(x==='vip'?'bg-gradient-to-r from-gold-300 to-gold-400 text-emerald-950 shadow-md shadow-gold-600/30':'bg-emerald-700 text-white shadow-md shadow-emerald-900/25'):'text-ink-600 hover:bg-slate-100')});
  if(onVip)vsearch()}
 const dgt=s=>key(s).replace(/\D/g,'');
 const hilite=(n,q)=>{n=String(n);const nm=n.replace(/[၀-၉]/g,c=>MM.indexOf(c)),i=nm.indexOf(q);
- return i<0?esc(n):esc(n.slice(0,i))+'<mark class="bg-amber-200 rounded px-0.5">'+esc(n.slice(i,i+q.length))+'</mark>'+esc(n.slice(i+q.length))};
+ return i<0?esc(n):esc(n.slice(0,i))+'<mark class="bg-gold-300 text-emerald-950 rounded px-0.5">'+esc(n.slice(i,i+q.length))+'</mark>'+esc(n.slice(i+q.length))};
 const vcmp={m:(a,b)=>(b.pre?1:0)-(a.pre?1:0),p:(a,b)=>amt(a.p)-amt(b.p),n:(a,b)=>(dgt(a.n)>dgt(b.n))-(dgt(a.n)<dgt(b.n)),d:(a,b)=>a.d-b.d};
 function vsort(k){VS=k==='m'?{k,d:1}:VS.k===k?{k,d:-VS.d}:{k,d:k==='n'?1:-1};vsearch()}
 async function vsearch(){
  if(!AUTH)return;
  const q=dgt(vq.value),my=++vseq;
  if(q.length<VMIN){vsb.innerHTML='';vt.innerHTML='';
-  vsum.innerHTML=`<p class="text-sm text-slate-400 text-center">ဂဏန်း တစ်လုံးရိုက်တာနဲ့စ၍ ပေါက်မဲစာရင်းတွင် ပါ/မပါ ချက်ချင်း ပြပါမည်</p>`;return}
- let l;try{l=await ensure()}catch(e){vsum.innerHTML='<p class="text-rose-500 text-center">စာရင်းဖတ်မရပါ</p>';return}
+  vsum.innerHTML=`<p class="text-sm text-ink-500 text-center py-2"><i class="fa-solid fa-keyboard mr-1 text-gold-500"></i> ဂဏန်း တစ်လုံးရိုက်တာနဲ့စ၍ ပေါက်မဲစာရင်းတွင် ပါ/မပါ ချက်ချင်း ပြပါမည်</p>`;return}
+ let l;try{l=await ensure()}catch(e){vsum.innerHTML='<p class="text-rose-600 font-semibold text-center">စာရင်းဖတ်မရပါ</p>';return}
  if(my!==vseq)return;
  const r=[];
  l.forEach(d=>C[d]&&C[d].items.forEach(x=>{const n=dgt(x[0]);if(n.includes(q))r.push({d,n:x[0],p:x[1],full:n===q,pre:n.startsWith(q)})}));
  r.sort((a,b)=>VS.d*vcmp[VS.k](a,b)||amt(b.p)-amt(a.p)||b.d-a.d);
  const qm=toMM(q);
- vsum.innerHTML=r.length?`<div class="rounded-2xl p-4 bg-emerald-50 text-emerald-800 font-bold"><i class="fa-solid fa-circle-check"></i> <span class="font-mono">${qm}</span> ပါသော ပေါက်မဲ ${toMM(r.length)} ခု တွေ့ပါသည် (ရှေ့တူ ${toMM(r.filter(x=>x.pre).length)} ခု)</div>`
-  :`<div class="rounded-2xl p-4 bg-rose-50 text-rose-700 font-bold"><i class="fa-solid fa-circle-xmark"></i> <span class="font-mono">${qm}</span> ပါသော ပေါက်မဲ မတွေ့ပါ (မပေါက်)</div>`;
- vsb.innerHTML=r.length?[['m','ရှေ့တူဦးစား'],['p','ဆုကြီးစဉ်'],['n','ဂဏန်းစဉ်'],['d','အကြိမ်စဉ်']].map(([k,t_])=>`<button onclick="vsort('${k}')" class="px-3 py-1.5 rounded-xl text-sm font-semibold border ${VS.k===k?'bg-amber-500 text-white border-amber-500':'bg-slate-50 text-slate-600 border-slate-200'}">${t_}${VS.k===k&&k!=='m'?(VS.d>0?' ▲':' ▼'):''}</button>`).join(''):'';
- vt.innerHTML=r.length?'<tr class="text-slate-400 text-xs border-b"><th class="pb-2 pr-2 font-medium whitespace-nowrap">စဉ်</th><th class="pb-2 pr-2 font-medium whitespace-nowrap">ထီဂဏန်း</th><th class="pb-2 pr-2 font-medium whitespace-nowrap">ဆုအမျိုးအစား</th><th class="pb-2 font-medium whitespace-nowrap text-center">အကြိမ်ရေ</th></tr>'+
-  r.slice(0,300).map((x,i)=>`<tr class="border-b border-slate-100"><td class="py-3 pr-2 text-xs text-slate-400">${i+1}</td><td class="py-3 pr-2 font-bold text-slate-900 whitespace-nowrap">${hilite(x.n,q)}${x.full?' <span class="text-xs text-emerald-600">(တူညီ)</span>':x.pre?' <span class="text-xs text-amber-600">ရှေ့တူ</span>':''}</td><td class="py-3 pr-2 whitespace-nowrap"><span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${pc(x.p)}">${esc(pz(x.p))}</span></td><td class="py-3 text-center text-sm font-semibold text-slate-600">${x.d}</td></tr>`).join(''):''}
+ vsum.innerHTML=r.length?`<div class="rounded-2xl p-4 bg-emerald-700 text-white font-bold shadow-lg shadow-emerald-900/25 flex items-center gap-3"><i class="fa-solid fa-circle-check text-gold-300 text-xl"></i><span><span class="font-mono text-gold-200">${qm}</span> ပါသော ပေါက်မဲ ${toMM(r.length)} ခု တွေ့ပါသည် <span class="text-emerald-100 font-semibold">(ရှေ့တူ ${toMM(r.filter(x=>x.pre).length)} ခု)</span></span></div>`
+  :`<div class="rounded-2xl p-4 bg-rose-50 ring-1 ring-rose-200 text-rose-700 font-bold flex items-center gap-3"><i class="fa-solid fa-circle-xmark text-xl"></i><span><span class="font-mono">${qm}</span> ပါသော ပေါက်မဲ မတွေ့ပါ (မပေါက်)</span></div>`;
+ vsb.innerHTML=r.length?[['m','ရှေ့တူဦးစား'],['p','ဆုကြီးစဉ်'],['n','ဂဏန်းစဉ်'],['d','အကြိမ်စဉ်']].map(([k,t_])=>`<button onclick="vsort('${k}')" class="px-3.5 py-2 rounded-xl text-sm font-bold border-[1.5px] transition ${VS.k===k?'bg-emerald-800 text-gold-200 border-emerald-800 shadow-md':'bg-white text-ink-700 border-[#d3ccb8] hover:border-emerald-600'}">${t_}${VS.k===k&&k!=='m'?(VS.d>0?' ▲':' ▼'):''}</button>`).join(''):'';
+ vt.innerHTML=r.length?TH+
+  r.slice(0,300).map((x,i)=>`<tr><td class="text-xs text-ink-500 font-semibold">${i+1}</td><td class="font-bold text-ink-900 text-[15px] whitespace-nowrap">${hilite(x.n,q)}${x.full?' <span class="ml-1 text-[11px] font-bold text-white bg-emerald-600 px-2 py-0.5 rounded-full">တူညီ</span>':x.pre?' <span class="ml-1 text-[11px] font-bold text-gold-700 bg-gold-100 ring-1 ring-gold-300 px-2 py-0.5 rounded-full">ရှေ့တူ</span>':''}</td><td class="whitespace-nowrap"><span class="inline-block px-3 py-1 rounded-full text-xs font-bold ${pc(x.p)}">${esc(pz(x.p))}</span></td><td class="text-center">${drawPill(x.d)}</td></tr>`).join(''):''}
 </script></body></html>
